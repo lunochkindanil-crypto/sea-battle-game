@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Морской бой | Тетрадная классика + Фото-пазл</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #c0d9f0 0%, #e9f2fa 100%);
+            font-family: 'Segoe UI', 'Courier New', 'Roboto Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+        }
+
+        .notebook {
+            max-width: 1400px;
+            width: 100%;
+            background: #fffef7;
+            background-image: 
+                linear-gradient(#bbdef5 1px, transparent 1px),
+                linear-gradient(90deg, #bbdef5 1px, transparent 1px);
+            background-size: 28px 28px;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px rgba(0, 20, 40, 0.25);
+            border: 1px solid #1976d2;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0a4c8a;
+            padding: 12px 24px;
+            border-bottom: 3px solid #ffcd7e;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: #eef4fc;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #014175;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #ffdb8e;
+            color: #023b66;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 28px 24px 32px;
+            animation: fade 0.25s ease;
+        }
+
+        .tab-content.active-content {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Игровые поля */
+        .battle-grids {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+
+        .grid-container {
+            text-align: center;
+            background: #ffffffcc;
+            border-radius: 28px;
+            padding: 16px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+            border: 1px solid #6ea8dc;
+        }
+
+        .grid-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 14px;
+            background: #0a4c8a20;
+            display: inline-block;
+            padding: 4px 18px;
+            border-radius: 60px;
+            color: #025091;
+        }
+
+        table {
+            border-collapse: collapse;
+            background: #fdfdf0;
+            margin: 0 auto;
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1976d2;
+        }
+
+        td {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #82b1dc;
+            text-align: center;
+            cursor: pointer;
+            background: #ffffff;
+        }
+
+        .enemy-grid td:hover {
+            background-color: #cde4fe;
+        }
+
+        .ship-hit {
+            background: #e34d4d;
+        }
+        .ship-hit::after {
+            content: "💥";
+            font-size: 1.1rem;
+        }
+        .miss-hit {
+            background: #a2c8f0;
+        }
+        .miss-hit::after {
+            content: "·";
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+        .ship-cell {
+            background: #2c7ab1;
+        }
+
+        button {
+            background: #0a6bc2;
+            border: none;
+            font-family: monospace;
+            font-weight: bold;
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            border-radius: 48px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #023257;
+            margin: 5px;
+        }
+        button:active {
+            transform: translateY(2px);
+        }
+
+        .status {
+            background: #eef3fc;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px auto 0;
+            display: inline-block;
+            color: #014175;
+            border-left: 8px solid #ffb347;
+        }
+
+        .name-panel {
+            background: #eef4fc;
+            border-radius: 40px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            border: 1px solid #9ac0e8;
+        }
+        .name-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .name-group label {
+            font-weight: bold;
+            color: #014175;
+        }
+        .name-group input {
+            padding: 8px 16px;
+            border-radius: 48px;
+            border: 1px solid #6b9bc2;
+            font-family: monospace;
+            font-size: 1rem;
+            background: white;
+            width: 200px;
+        }
+
+        /* ========== СТИЛИ ПАЗЛА ========== */
+        .puzzle-main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .puzzle-board {
+            background: #eef3fc;
+            border-radius: 28px;
+            padding: 20px;
+            border: 2px solid #1976d2;
+        }
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            background: #fffef7;
+            padding: 16px;
+            border-radius: 20px;
+        }
+        .puzzle-piece {
+            width: 100px;
+            height: 100px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 2px solid #0a4c8a;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            background-color: #e0edf9;
+        }
+        .puzzle-piece:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .puzzle-sidebar {
+            text-align: center;
+            background: #eef3fc;
+            border-radius: 28px;
+            padding: 20px;
+            border: 2px solid #1976d2;
+            min-width: 280px;
+        }
+        .preview-box {
+            width: 200px;
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 16px;
+            border: 3px solid #ffcd7e;
+            margin: 15px auto;
+            background-color: #cde4fe;
+        }
+        .puzzle-status {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 15px;
+            color: #014175;
+        }
+        .image-selector {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 20px;
+        }
+        .image-selector select {
+            padding: 8px;
+            border-radius: 25px;
+            border: 1px solid #1976d2;
+            margin-left: 10px;
+            font-family: monospace;
+        }
+        .upload-area {
+            margin-top: 15px;
+            padding: 10px;
+            border-top: 1px solid #bbd2ec;
+        }
+        .upload-area input {
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+
+        .records-table {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 20px;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+        .records-table th, .records-table td {
+            padding: 10px;
+            border-bottom: 1px solid #bdd4f0;
+            text-align: center;
+        }
+        .records-table th {
+            background: #1976d2;
+            color: white;
+        }
+
+        .about-card, .contacts-card, .rules-card {
+            background: #ffffffd9;
+            padding: 20px;
+            border-radius: 28px;
+            max-width: 700px;
+            margin: 0 auto;
+            border: 1px solid #7bb3e0;
+        }
+        footer {
+            text-align: center;
+            padding: 12px;
+            font-size: 0.7rem;
+            background: #e0edf9;
+            color: #2c577c;
+            border-top: 1px solid #bbd2ec;
+        }
+        @media (max-width: 800px) {
+            .puzzle-piece { width: 70px; height: 70px; }
+            td { width: 28px; height: 28px; }
+        }
+    </style>
+</head>
+<body>
+<div class="notebook">
+    <div class="header">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="home">🏠 Главная</button>
+            <button class="tab-btn" data-tab="puzzle">🧩 Фото-пазл</button>
+            <button class="tab-btn" data-tab="records">🏆 Рекорды</button>
+            <button class="tab-btn" data-tab="about">📖 О нас</button>
+            <button class="tab-btn" data-tab="contacts">✉️ Контакты</button>
+            <button class="tab-btn" data-tab="rules">📜 Правила</button>
+        </div>
+    </div>
+
+    <!-- ГЛАВНАЯ (МОРСКОЙ БОЙ) -->
+    <div id="home" class="tab-content active-content">
+        <div style="text-align: center;">
+            <h2 style="color: #0253a3;">⚓ Морской бой ⚓</h2>
+        </div>
+        <div class="name-panel">
+            <div class="name-group">
+                <label>👤 Ваше имя</label>
+                <input type="text" id="player-name-input" value="Моряк" maxlength="20">
+            </div>
+            <div class="name-group">
+                <button id="apply-name-btn" style="background:#0f5b2e;">✅ Сохранить</button>
+            </div>
+        </div>
+        <div class="battle-grids">
+            <div class="grid-container"><div class="grid-title">🚢 Ваш флот</div><table id="player-grid"></td></div>
+            <div class="grid-container"><div class="grid-title">🤖 Противник</div><table id="enemy-grid"></table></div>
+        </div>
+        <div style="text-align: center;">
+            <button id="new-game-btn">🔄 Новая игра</button>
+            <button id="random-ships-btn">🎲 Переставить корабли</button>
+        </div>
+        <div style="text-align: center;"><div class="status" id="game-status">Готов к бою!</div></div>
+    </div>
+
+    <!-- ПАЗЛ С ФОТОГРАФИЯМИ -->
+    <div id="puzzle" class="tab-content">
+        <div style="text-align: center;">
+            <h2 style="color: #0253a3;">🧩 Собери картинку</h2>
+            <p style="color:#1f6392;">Кликай на фрагменты, чтобы менять их местами. Собери оригинал!</p>
+        </div>
+        <div class="puzzle-main">
+            <div class="puzzle-board">
+                <div class="puzzle-grid" id="puzzle-grid"></div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button id="shuffle-puzzle">🔄 Перемешать</button>
+                    <button id="reset-puzzle">✨ Сбросить пазл</button>
+                </div>
+                <div class="puzzle-status" id="puzzle-status"></div>
+            </div>
+            <div class="puzzle-sidebar">
+                <h4>📷 Оригинал</h4>
+                <div class="preview-box" id="preview-box"></div>
+                <div class="image-selector">
+                    <label>🎨 Встроенные корабли:</label>
+                    <select id="image-select">
+                        <option value="sail">⛵ Парусный корабль</option>
+                        <option value="warship">⚓ Военный линкор</option>
+                        <option value="submarine">🔱 Подводная лодка</option>
+                        <option value="carrier">🛩️ Авианосец</option>
+                    </select>
+                    <button id="load-preset-btn" style="margin-top: 10px;">Загрузить</button>
+                </div>
+                <div class="upload-area">
+                    <p><strong>📤 ИЛИ загрузи своё фото:</strong></p>
+                    <input type="file" id="upload-photo" accept="image/jpeg,image/png,image/jpg">
+                    <button id="upload-btn">Загрузить и сделать пазл</button>
+                    <p style="font-size: 11px; margin-top: 8px;">Поддерживаются JPG, PNG</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- РЕКОРДЫ -->
+    <div id="records" class="tab-content">
+        <h3 style="text-align: center;">🏆 Таблица рекордов</h3>
+        <table class="records-table"><thead><tr><th>Имя</th><th>Выстрелов</th><th>Дата</th></tr></thead><tbody id="records-body"></tbody></table>
+        <div style="text-align: center;"><button id="reset-records-btn">🗑️ Сбросить рекорды</button></div>
+    </div>
+
+    <div id="about" class="tab-content"><div class="about-card"><h3>📘 О проекте</h3><p>Морской бой + интерактивный фото-пазл. Можно загрузить ЛЮБОЕ своё фото и собрать его как пазл!</p></div></div>
+    <div id="contacts" class="tab-content"><div class="contacts-card"><h3>✉️ Контакты</h3><p>📧 puzzle@battleship.ru | 📞 +7 (999) 123-45-67</p></div></div>
+    <div id="rules" class="tab-content"><div class="rules-card"><h3>📐 Правила</h3><ul><li>Морской бой: попадание = ещё ход</li><li>Пазл: клик по первому фрагменту, потом по второму — они меняются местами</li><li>Можно загрузить своё фото и собрать его как пазл 3x4</li></ul></div></div>
+    <footer>⚓ Бело-синяя тетрадка | Морской бой + Фото-пазл</footer>
+</div>
+
+<script>
+    // ========== МОРСКОЙ БОЙ ==========
+    const BOARD_SIZE = 10;
+    let playerBoard = Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(0));
+    let enemyBoard = Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(0));
+    let playerShots = Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(false));
+    let enemyShots = Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(false));
+    let gameActive = true, playerTurn = true, shotsCount = 0, playerShipsAlive = 20, enemyShipsAlive = 20;
+    let currentPlayerName = "Моряк";
+    const SHIPS = [4,3,3,2,2,2,1,1,1,1];
+
+    function canPlace(board,r,c,size,hor) {
+        for(let i=0;i<size;i++) {
+            let rr = hor ? r : r+i, cc = hor ? c+i : c;
+            if(rr<0||rr>=BOARD_SIZE||cc<0||cc>=BOARD_SIZE||board[rr][cc]!==0) return false;
+            for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++) {
+                let nr=rr+dr, nc=cc+dc;
+                if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&board[nr][nc]!==0&&!(dr===0&&dc===0)) return false;
+            }
+        }
+        return true;
+    }
+    function place(board,r,c,size,hor) { for(let i=0;i<size;i++) { let rr=hor?r:r+i, cc=hor?c+i:c; board[rr][cc]=1; } }
+    function clear(b) { for(let i=0;i<BOARD_SIZE;i++) for(let j=0;j<BOARD_SIZE;j++) b[i][j]=0; }
+    function randomShips(board) {
+        clear(board);
+        for(let size of SHIPS) {
+            let placed=false, att=0;
+            while(!placed && att<2000) {
+                let hor=Math.random()<0.5, r=Math.floor(Math.random()*BOARD_SIZE), c=Math.floor(Math.random()*BOARD_SIZE);
+                if(hor && c+size<=BOARD_SIZE && canPlace(board,r,c,size,true)) { place(board,r,c,size,true); placed=true; }
+                else if(!hor && r+size<=BOARD_SIZE && canPlace(board,r,c,size,false)) { place(board,r,c,size,false); placed=true; }
+                att++;
+            }
+        }
+    }
+    function alive(board,shots) { let a=0; for(let i=0;i<BOARD_SIZE;i++) for(let j=0;j<BOARD_SIZE;j++) if(board[i][j]===1 && !shots[i][j]) a++; return a; }
+    
+    function renderBattle() {
+        let pTable=document.getElementById('player-grid'), eTable=document.getElementById('enemy-grid');
+        if(!pTable) return;
+        pTable.innerHTML=''; eTable.innerHTML='';
+        for(let i=0;i<BOARD_SIZE;i++) {
+            let rp=document.createElement('tr'), re=document.createElement('tr');
+            for(let j=0;j<BOARD_SIZE;j++) {
+                let pc=document.createElement('td');
+                if(enemyShots[i][j]) { pc.className=playerBoard[i][j]===1?'ship-hit':'miss-hit'; pc.innerText=''; }
+                else { if(playerBoard[i][j]===1) pc.className='ship-cell'; pc.innerText=''; }
+                rp.appendChild(pc);
+                let ec=document.createElement('td');
+                if(playerShots[i][j]) { ec.className=enemyBoard[i][j]===1?'ship-hit':'miss-hit'; ec.innerText=''; }
+                else ec.innerText='';
+                ec.addEventListener('click',((x,y)=>()=>onPlayerShoot(x,y))(i,j));
+                re.appendChild(ec);
+            }
+            pTable.appendChild(rp); eTable.appendChild(re);
+        }
+        let statusDiv = document.getElementById('game-status');
+        if(statusDiv) statusDiv.innerHTML = !gameActive ? "Игра окончена" : (playerTurn ? "🎯 Ваш ход!" : "🤖 Ход компьютера...");
+    }
+    
+    function onPlayerShoot(r,c) {
+        if(!gameActive||!playerTurn||playerShots[r][c]) return;
+        playerShots[r][c]=true; shotsCount++;
+        if(enemyBoard[r][c]===1) {
+            enemyShipsAlive--;
+            renderBattle();
+            if(enemyShipsAlive===0) { gameActive=false; renderBattle(); if(document.getElementById('game-status')) document.getElementById('game-status').innerHTML=`🏆 ПОБЕДА за ${shotsCount} выстрелов!`; saveRecord(shotsCount); return; }
+            renderBattle();
+        } else { renderBattle(); playerTurn=false; renderBattle(); setTimeout(aiTurn,200); }
+    }
+    function aiTurn() {
+        if(!gameActive||playerTurn) return;
+        let avail=[]; for(let i=0;i<BOARD_SIZE;i++) for(let j=0;j<BOARD_SIZE;j++) if(!enemyShots[i][j]) avail.push([i,j]);
+        if(!avail.length) return;
+        let [r,c]=avail[Math.floor(Math.random()*avail.length)];
+        enemyShots[r][c]=true;
+        if(playerBoard[r][c]===1) { playerShipsAlive--; renderBattle(); if(playerShipsAlive===0) { gameActive=false; renderBattle(); if(document.getElementById('game-status')) document.getElementById('game-status').innerHTML="💀 Поражение!"; return; } renderBattle(); setTimeout(aiTurn,200); }
+        else { renderBattle(); playerTurn=true; renderBattle(); }
+    }
+    function newGame() { randomShips(playerBoard); randomShips(enemyBoard); playerShots=Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(false)); enemyShots=Array(BOARD_SIZE).fill().map(()=>Array(BOARD_SIZE).fill(false)); playerShipsAlive=alive(playerBoard,enemyShots); enemyShipsAlive=alive(enemyBoard,playerShots); shotsCount=0; gameActive=true; playerTurn=true; renderBattle(); }
+    function randomizePlayer() { randomShips(playerBoard); playerShipsAlive=alive(playerBoard,enemyShots); renderBattle(); }
+    
+    // Рекорды
+    let records=[];
+    function loadRec() { let s=localStorage.getItem("battleship_puzzle_rec"); if(s) try{ records=JSON.parse(s); }catch(e){} if(!records.length) records=[{name:"Капитан",shots:45,date:new Date().toLocaleDateString()}]; saveRec(); renderRec(); }
+    function saveRec() { localStorage.setItem("battleship_puzzle_rec",JSON.stringify(records)); }
+    function renderRec() { let t=document.getElementById('records-body'); if(!t) return; t.innerHTML=""; [...records].sort((a,b)=>a.shots-b.shots).forEach(r=>{ let tr=document.createElement('tr'); tr.innerHTML=`<td>${r.name}</td><td>${r.shots}</td><td>${r.date}</td>`; t.appendChild(tr); }); }
+    function saveRecord(shots) { records.push({name:currentPlayerName,shots:shots,date:new Date().toLocaleString()}); records.sort((a,b)=>a.shots-b.shots); if(records.length>10) records=records.slice(0,10); saveRec(); renderRec(); }
+    function resetRecords() { if(confirm("Сбросить рекорды?")) { records=[]; saveRec(); renderRec(); } }
+    
+    // ========== ФОТО-ПАЗЛ (РАБОЧАЯ ВЕРСИЯ) ==========
+    let puzzlePieces = []; // индексы 0..11
+    let puzzleImageData = null; // храним кусочки
+    let selectedIndex = null;
+    const PUZZLE_ROWS = 3, PUZZLE_COLS = 4;
+    
+    // Рисуем корабль на канвасе (встроенные картинки)
+    function drawShip(type) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 400;
+        canvas.height = 300;
+        const ctx = canvas.getContext('2d');
+        
+        // Море
+        ctx.fillStyle = '#4aa3df';
+        ctx.fillRect(0, 0, 400, 300);
+        // Небо
+        ctx.fillStyle = '#e0f0ff';
+        ctx.fillRect(0, 0, 400, 200);
+        // Солнце
+        ctx.fillStyle = '#ffcc33';
+        ctx.beginPath();
+        ctx.arc(340, 50, 25, 0, Math.PI*2);
+        ctx.fill();
+        
+        if(type === 'sail') {
+            // Парусник
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(50, 200, 280, 45);
+            ctx.fillStyle = '#A0522D';
+            ctx.fillRect(60, 190, 260, 15);
+            ctx.fillStyle = '#654321';
+            ctx.fillRect(100, 100, 8, 100);
+            ctx.fillRect(200, 70, 8, 130);
+            ctx.fillStyle = '#f5f5dc';
+            ctx.beginPath(); ctx.moveTo(104, 110); ctx.lineTo(150, 150); ctx.lineTo(104, 190); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(204, 80); ctx.lineTo(260, 130); ctx.lineTo(204, 180); ctx.fill();
+        } else if(type === 'warship') {
+            // Линкор
+            ctx.fillStyle = '#556B2F';
+            ctx.fillRect(40, 210, 320, 40);
+            ctx.fillStyle = '#6B8E23';
+            ctx.fillRect(60, 195, 280, 20);
+            // Пушки
+            for(let i=0;i<6;i++) { ctx.fillStyle = '#2F4F4F'; ctx.fillRect(70+i*50, 180, 10, 20); }
+            ctx.fillStyle = '#8B0000'; ctx.fillRect(150, 170, 100, 15);
+        } else if(type === 'submarine') {
+            // Подлодка
+            ctx.fillStyle = '#2F4F4F';
+            ctx.beginPath(); ctx.ellipse(200, 220, 120, 30, 0, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#1a3a3a';
+            ctx.fillRect(280, 210, 40, 20);
+            ctx.fillStyle = '#708090'; ctx.fillRect(100, 215, 20, 10);
+        } else {
+            // Авианосец
+            ctx.fillStyle = '#708090';
+            ctx.fillRect(40, 210, 320, 35);
+            ctx.fillStyle = '#A9A9A9';
+            ctx.fillRect(80, 180, 240, 30);
+            ctx.fillStyle = '#FFD700';
+            for(let i=0;i<5;i++) { ctx.fillRect(100+i*50, 165, 15, 15); }
+        }
+        
+        // Волны
+        ctx.fillStyle = '#2c7ab1';
+        for(let i=0;i<12;i++) { ctx.fillRect(20+i*35, 245, 25, 6); }
+        
+        return canvas.toDataURL();
+    }
+    
+    function createPuzzleFromImage(imageUrl) {
+        const img = new Image();
+        img.onload = function() {
+            const pieceWidth = 100;
+            const pieceHeight = 100;
+            const pieces = [];
+            for(let row = 0; row < PUZZLE_ROWS; row++) {
+                for(let col = 0; col < PUZZLE_COLS; col++) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = pieceWidth;
+                    canvas.height = pieceHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, col*pieceWidth, row*pieceHeight, pieceWidth, pieceHeight, 0, 0, pieceWidth, pieceHeight);
+                    pieces.push(canvas.toDataURL());
+                }
+            }
+            puzzleImageData = pieces;
+            puzzlePieces = [...Array(12).keys()];
+            shuffleArray(puzzlePieces);
+            renderPuzzleGrid();
+            // Обновляем превью
+            const preview = document.getElementById('preview-box');
+            if(preview) preview.style.backgroundImage = `url(${imageUrl})`;
+        };
+        img.onerror = function() {
+            console.error("Ошибка загрузки");
+        };
+        img.src = imageUrl;
+    }
+    
+    function shuffleArray(arr) { for(let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } }
+    
+    function renderPuzzleGrid() {
+        const grid = document.getElementById('puzzle-grid');
+        if(!grid || !puzzleImageData) return;
+        grid.innerHTML = '';
+        for(let i=0; i<12; i++) {
+            const pieceIdx = puzzlePieces[i];
+            const div = document.createElement('div');
+            div.className = 'puzzle-piece';
+            if(pieceIdx !== undefined && puzzleImageData[pieceIdx]) {
+                div.style.backgroundImage = `url(${puzzleImageData[pieceIdx]})`;
+            } else {
+                div.style.backgroundColor = '#cde4fe';
+                div.innerHTML = '?';
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.justifyContent = 'center';
+                div.style.fontSize = '2rem';
+            }
+            div.addEventListener('click', (idx => () => onPuzzleClick(idx))(i));
+            grid.appendChild(div);
+        }
+        checkPuzzleWin();
+    }
+    
+    function onPuzzleClick(clickedIdx) {
+        if(selectedIndex === null) {
+            selectedIndex = clickedIdx;
+            document.getElementById('puzzle-status').innerHTML = '✅ Выберите второй фрагмент';
+            setTimeout(() => { if(selectedIndex !== null) { selectedIndex = null; document.getElementById('puzzle-status').innerHTML = ''; } }, 2000);
+            return;
+        }
+        if(selectedIndex === clickedIdx) { selectedIndex=null; document.getElementById('puzzle-status').innerHTML = ''; return; }
+        // Меняем местами
+        [puzzlePieces[selectedIndex], puzzlePieces[clickedIdx]] = [puzzlePieces[clickedIdx], puzzlePieces[selectedIndex]];
+        selectedIndex = null;
+        renderPuzzleGrid();
+    }
+    
+    function checkPuzzleWin() {
+        let win = true;
+        for(let i=0;i<12;i++) if(puzzlePieces[i] !== i) { win=false; break; }
+        if(win) document.getElementById('puzzle-status').innerHTML = '🎉 ПОБЕДА! Пазл собран! 🎉';
+        else document.getElementById('puzzle-status').innerHTML = '🧩 Меняй фрагменты местами (кликни на один, потом на другой)';
+    }
+    
+    function shufflePuzzle() { shuffleArray(puzzlePieces); renderPuzzleGrid(); }
+    function resetPuzzle() { for(let i=0;i<12;i++) puzzlePieces[i]=i; renderPuzzleGrid(); }
+    
+    function loadPreset() {
+        const type = document.getElementById('image-select').value;
+        const imgUrl = drawShip(type);
+        createPuzzleFromImage(imgUrl);
+    }
+    
+    function uploadOwnPhoto() {
+        const fileInput = document.getElementById('upload-photo');
+        const file = fileInput.files[0];
+        if(!file) { alert("Выберите файл!"); return; }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                // Создаем канвас нужного размера
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 300;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 400, 300);
+                const resizedUrl = canvas.toDataURL();
+                createPuzzleFromImage(resizedUrl);
+                alert("Фото загружено! Собирайте пазл.");
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    // Вкладки
+    function initTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                const id=btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active-content'));
+                document.getElementById(id).classList.add('active-content');
+                if(id==='puzzle' && !puzzleImageData) loadPreset();
+                if(id==='records') renderRec();
+            });
+        });
+    }
+    
+    window.onload = () => {
+        initTabs();
+        randomShips(playerBoard); randomShips(enemyBoard);
+        playerShipsAlive=alive(playerBoard,enemyShots); enemyShipsAlive=alive(enemyBoard,playerShots);
+        gameActive=true; playerTurn=true; shotsCount=0; renderBattle(); loadRec();
+        document.getElementById('new-game-btn').onclick=newGame;
+        document.getElementById('random-ships-btn').onclick=randomizePlayer;
+        document.getElementById('reset-records-btn').onclick=resetRecords;
+        document.getElementById('apply-name-btn').onclick=()=>{ let v=document.getElementById('player-name-input').value.trim(); if(v) currentPlayerName=v; alert(`Имя: ${currentPlayerName}`); };
+        document.getElementById('shuffle-puzzle').onclick=shufflePuzzle;
+        document.getElementById('reset-puzzle').onclick=resetPuzzle;
+        document.getElementById('load-preset-btn').onclick=loadPreset;
+        document.getElementById('upload-btn').onclick=uploadOwnPhoto;
+        loadPreset();
+    };
+</script>
+</body>
+</html>
